@@ -1,0 +1,401 @@
+{
+    "info": {
+        "name": "NestJS Wallet Service API",
+        "description": "Complete API collection for the NestJS Wallet Service with examples for all endpoints",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "version": "1.0.0"
+    },
+    "item": [
+        {
+            "name": "Wallets",
+            "item": [
+                {
+                    "name": "Create Wallet",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    const response = pm.response.json();",
+                                    "    pm.environment.set('walletId1', response.id);",
+                                    "    pm.test('Wallet created successfully', () => {",
+                                    "        pm.expect(response.id).to.exist;",
+                                    "        pm.expect(response.currency).to.equal('USD');",
+                                    "        pm.expect(response.balance).to.equal(0);",
+                                    "    });",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"currency\": \"USD\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/wallets",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "wallets"
+                            ]
+                        },
+                        "description": "Creates a new wallet with USD currency and zero balance"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Create Second Wallet",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    const response = pm.response.json();",
+                                    "    pm.environment.set('walletId2', response.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"currency\": \"USD\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/wallets",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "wallets"
+                            ]
+                        },
+                        "description": "Creates a second wallet for transfer testing"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get All Wallets",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/wallets",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "wallets"
+                            ]
+                        },
+                        "description": "Retrieves all wallets in the system"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Wallet Details",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/wallets/{{walletId1}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "wallets",
+                                "{{walletId1}}"
+                            ]
+                        },
+                        "description": "Retrieves wallet details including balance and transaction history"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Wallet - Not Found (404)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/wallets/00000000-0000-0000-0000-000000000000",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "wallets",
+                                "00000000-0000-0000-0000-000000000000"
+                            ]
+                        },
+                        "description": "Example of wallet not found error"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Fund Operations",
+            "item": [
+                {
+                    "name": "Fund Wallet",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"amount\": 500\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/wallets/{{walletId1}}/fund",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "wallets",
+                                "{{walletId1}}",
+                                "fund"
+                            ]
+                        },
+                        "description": "Adds 500 to the wallet balance"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Fund Wallet with Idempotency",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"amount\": 200,\n  \"idempotencyKey\": \"fund-key-{{$timestamp}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/wallets/{{walletId1}}/fund",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "wallets",
+                                "{{walletId1}}",
+                                "fund"
+                            ]
+                        },
+                        "description": "Funds wallet with idempotency key to prevent duplicate operations"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Fund Wallet - Invalid Amount (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"amount\": -50\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/wallets/{{walletId1}}/fund",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "wallets",
+                                "{{walletId1}}",
+                                "fund"
+                            ]
+                        },
+                        "description": "Example of invalid negative amount error"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Fund Second Wallet",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"amount\": 100\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/wallets/{{walletId2}}/fund",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "wallets",
+                                "{{walletId2}}",
+                                "fund"
+                            ]
+                        },
+                        "description": "Funds the second wallet for transfer testing"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Transfer Operations",
+            "item": [
+                {
+                    "name": "Transfer Between Wallets",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"fromWalletId\": \"{{walletId1}}\",\n  \"toWalletId\": \"{{walletId2}}\",\n  \"amount\": 150\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/wallets/transfer",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "wallets",
+                                "transfer"
+                            ]
+                        },
+                        "description": "Transfers 150 from wallet 1 to wallet 2"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Transfer with Idempotency",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"fromWalletId\": \"{{walletId1}}\",\n  \"toWalletId\": \"{{walletId2}}\",\n  \"amount\": 50,\n  \"idempotencyKey\": \"transfer-key-{{$timestamp}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/wallets/transfer",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "wallets",
+                                "transfer"
+                            ]
+                        },
+                        "description": "Transfer with idempotency key for safe retries"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Transfer - Insufficient Balance (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"fromWalletId\": \"{{walletId1}}\",\n  \"toWalletId\": \"{{walletId2}}\",\n  \"amount\": 99999\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/wallets/transfer",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "wallets",
+                                "transfer"
+                            ]
+                        },
+                        "description": "Example of insufficient balance error"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Transfer - Same Wallet (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"fromWalletId\": \"{{walletId1}}\",\n  \"toWalletId\": \"{{walletId1}}\",\n  \"amount\": 50\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/wallets/transfer",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "wallets",
+                                "transfer"
+                            ]
+                        },
+                        "description": "Example of same wallet transfer error"
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:3000",
+            "type": "string"
+        }
+    ]
+}
